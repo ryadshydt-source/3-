@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صيدلية الشفاء | Al-Shifa Pharmacy</title>
+    <!-- Tailwind CSS for utility styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for medical & UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Tajawal Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        tealmed: {
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0284c7;
+            border-radius: 4px;
+        }
+
+        /* Print Invoice Styling */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-invoice, #printable-invoice * {
+                visibility: visible;
+            }
+            #printable-invoice {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 20px;
+                background: white;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Navigation Bar -->
+    <header class="sticky top-0 z-40 glass-nav border-b border-slate-200 shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3 space-x-reverse cursor-pointer" onclick="switchTab('home')">
+                    <div class="w-12 h-12 bg-gradient-to-tr from-medical-600 to-tealmed-500 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-medical-500/30">
+                        <i class="fa-solid fa-staff-snake text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-2xl font-extrabold bg-gradient-to-r from-medical-700 to-tealmed-600 bg-clip-text text-transparent">صيدلية الشفاء</span>
+                        <p class="text-xs text-slate-400 font-medium">عناية صحية موثوقة لكم ولعائلتكم</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center space-x-1 space-x-reverse font-semibold text-slate-600">
+                    <button onclick="switchTab('home')" id="nav-home" class="nav-btn px-4 py-2 rounded-xl text-medical-600 bg-medical-50 transition-all">
+                        <i class="fa-solid fa-house ml-1.5"></i> الرئيسية
+                    </button>
+                    <button onclick="switchTab('products')" id="nav-products" class="nav-btn px-4 py-2 rounded-xl hover:text-medical-600 hover:bg-slate-100 transition-all">
+                        <i class="fa-solid fa-pills ml-1.5"></i> الأدوية والمنتجات
+                    </button>
+                    <button onclick="switchTab('info')" id="nav-info" class="nav-btn px-4 py-2 rounded-xl hover:text-medical-600 hover:bg-slate-100 transition-all">
+                        <i class="fa-solid fa-user-doctor ml-1.5"></i> الدليل الطبي
+                    </button>
+                    <button onclick="switchTab('contact')" id="nav-contact" class="nav-btn px-4 py-2 rounded-xl hover:text-medical-600 hover:bg-slate-100 transition-all">
+                        <i class="fa-solid fa-location-dot ml-1.5"></i> تواصل معنا
+                    </button>
+                    <button onclick="switchTab('admin')" id="nav-admin" class="nav-btn px-4 py-2 rounded-xl hover:text-medical-600 hover:bg-slate-100 transition-all">
+                        <i class="fa-solid fa-chart-line ml-1.5"></i> الإدارة
+                    </button>
+                </nav>
+
+                <!-- Actions: Cart & Mobile Menu Button -->
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <button onclick="toggleCartModal()" class="relative p-3 bg-medical-50 text-medical-600 rounded-xl hover:bg-medical-100 transition-all">
+                        <i class="fa-solid fa-cart-shopping text-xl"></i>
+                        <span id="cart-badge" class="absolute -top-1 -right-1 bg-rose-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">0</span>
+                    </button>
+
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-3 text-slate-600 hover:bg-slate-100 rounded-xl">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-100 bg-white px-4 pt-2 pb-4 space-y-2">
+            <button onclick="switchTab('home'); toggleMobileMenu();" class="w-full text-right px-4 py-3 rounded-xl font-medium text-slate-700 hover:bg-medical-50 hover:text-medical-600">
+                <i class="fa-solid fa-house ml-2"></i> الرئيسية
+            </button>
+            <button onclick="switchTab('products'); toggleMobileMenu();" class="w-full text-right px-4 py-3 rounded-xl font-medium text-slate-700 hover:bg-medical-50 hover:text-medical-600">
+                <i class="fa-solid fa-pills ml-2"></i> الأدوية والمنتجات
+            </button>
+            <button onclick="switchTab('info'); toggleMobileMenu();" class="w-full text-right px-4 py-3 rounded-xl font-medium text-slate-700 hover:bg-medical-50 hover:text-medical-600">
+                <i class="fa-solid fa-user-doctor ml-2"></i> الدليل الطبي
+            </button>
+            <button onclick="switchTab('contact'); toggleMobileMenu();" class="w-full text-right px-4 py-3 rounded-xl font-medium text-slate-700 hover:bg-medical-50 hover:text-medical-600">
+                <i class="fa-solid fa-location-dot ml-2"></i> تواصل معنا
+            </button>
+            <button onclick="switchTab('admin'); toggleMobileMenu();" class="w-full text-right px-4 py-3 rounded-xl font-medium text-slate-700 hover:bg-medical-50 hover:text-medical-600">
+                <i class="fa-solid fa-chart-line ml-2"></i> لوحة التحكم والإدارة
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow">
+        
+        <!-- ================= PAGE 1: HOME PAGE ================= -->
+        <section id="page-home" class="page-content space-y-12 pb-12">
+            <!-- Hero Banner -->
+            <div class="relative bg-gradient-to-l from-medical-800 via-medical-600 to-tealmed-500 text-white rounded-3xl mx-4 sm:mx-8 mt-6 overflow-hidden shadow-2xl">
+                <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                <div class="relative max-w-5xl mx-auto px-6 py-16 sm:py-24 text-center sm:text-right flex flex-col md:flex-row items-center justify-between gap-8">
+                    <div class="space-y-6 md:w-2/3">
+                        <span class="inline-block px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-xs font-semibold text-white uppercase tracking-wider">
+                            <i class="fa-solid fa-heart-pulse ml-1 text-rose-300"></i> رعاية صحية متكاملة 24/7
+                        </span>
+                        <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight">
+                            صحتكم هي أغلى ما نملك، دواءكم يصلكم بأمان
+                        </h1>
+                        <p class="text-slate-100 text-base sm:text-lg leading-relaxed opacity-90">
+                            تصفح آلاف الأدوية والمنتجات الطبية المعتمدة، استشر دليلنا الطبي الشامل، واستلم طلبك بكل سهولة وسرعة.
+                        </p>
+                        <div class="flex flex-wrap gap-4 justify-center sm:justify-start pt-2">
+                            <button onclick="switchTab('products')" class="px-8 py-3.5 bg-white text-medical-700 rounded-xl font-bold shadow-lg hover:bg-slate-50 hover:scale-105 transition-all">
+                                <i class="fa-solid fa-prescription-bottle-medical ml-2"></i> تسوق الأدوية الآن
+                            </button>
+                            <button onclick="switchTab('info')" class="px-8 py-3.5 bg-medical-900/40 text-white border border-white/30 backdrop-blur-md rounded-xl font-bold hover:bg-white/10 transition-all">
+                                <i class="fa-solid fa-stethoscope ml-2"></i> استشر الدليل الطبي
+                            </button>
+                        </div>
+                    </div>
+                    <div class="hidden md:flex w-1/3 justify-center">
+                        <div class="w-64 h-64 bg-white/10 rounded-full flex items-center justify-center border-4 border-white/20 backdrop-blur-sm shadow-2xl">
+                            <i class="fa-solid fa-capsules text-9xl text-white/90 animate-pulse"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Grid -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all flex items-start space-x-4 space-x-reverse">
+                        <div class="p-4 bg-medical-50 text-medical-600 rounded-2xl text-2xl">
+                            <i class="fa-solid fa-truck-fast"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-800">توصيل سريع ومضمون</h3>
+                            <p class="text-sm text-slate-500 mt-1">وصول الدواء بأعلى معايير الحفظ والأنبوبة الحرارية إلى باب منزلك.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all flex items-start space-x-4 space-x-reverse">
+                        <div class="p-4 bg-tealmed-500/10 text-tealmed-600 rounded-2xl text-2xl">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-800">منتجات أصلية 100%</h3>
+                            <p class="text-sm text-slate-500 mt-1">جميع الأدوية والمستلزمات من مصادر معتمدة وشركات عالمية ومحلية.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all flex items-start space-x-4 space-x-reverse">
+                        <div class="p-4 bg-emerald-50 text-emerald-600 rounded-2xl text-2xl">
+                            <i class="fa-solid fa-user-nurse"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-800">استشارات معتمدة</h3>
+                            <p class="text-sm text-slate-500 mt-1">صيادلة متخصصون لإجابتكم حول جرعات الأدوية والبدائل المتاحة.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Tips Section -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-gradient-to-r from-tealmed-500/10 to-medical-500/10 border border-medical-100 rounded-3xl p-8">
+                    <div class="flex items-center space-x-3 space-x-reverse mb-6">
+                        <i class="fa-solid fa-lightbulb text-amber-500 text-2xl"></i>
+                        <h2 class="text-2xl font-bold text-slate-800">نصائح صحية يوصي بها صيدلي الشفاء</h2>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white p-5 rounded-xl border border-slate-100">
+                            <h4 class="font-bold text-medical-700 mb-2"><i class="fa-solid fa-circle-check text-emerald-500 ml-2"></i> التعديل الدوائي والجرعات</h4>
+                            <p class="text-sm text-slate-600">لا تقم بتغيير جرعة الدواء الموصوفة لك دون استشارة الطبيب أو الصيدلي المباشر حتى لو شعرت بتحسن أعراض المرض.</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-slate-100">
+                            <h4 class="font-bold text-medical-700 mb-2"><i class="fa-solid fa-circle-check text-emerald-500 ml-2"></i> حفظ الأدوية بالشكل الصحيح</h4>
+                            <p class="text-sm text-slate-600">احفظ أ دويتك في مكان جاف وبارد بعيداً عن حرارة المطبخ أو رطوبة الحمام، وبعيداً عن متناول الأطفال.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured Medicines Carousel Preview -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800">أبرز الأدوية والمنتجات الأكثر طلباً</h2>
+                    <button onclick="switchTab('products')" class="text-medical-600 font-semibold hover:underline flex items-center">
+                        عرض الكل <i class="fa-solid fa-arrow-left mr-1"></i>
+                    </button>
+                </div>
+                <div id="home-featured-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Loaded dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= PAGE 2: PRODUCTS & MEDICINES PAGE ================= -->
+        <section id="page-products" class="page-content hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                <div class="flex flex-col md:flex-row gap-4 justify-between items-center">
+                    <!-- Live Search Box -->
+                    <div class="relative w-full md:w-1/2">
+                        <i class="fa-solid fa-magnifying-glass absolute right-4 top-3.5 text-slate-400"></i>
+                        <input type="text" id="search-input" onkeyup="filterProducts()" placeholder="ابحث باسم الدواء، المادة الفعالة، أو الشركة المصنعة..." 
+                               class="w-full pl-4 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-medical-500 transition-all text-sm">
+                    </div>
+
+                    <!-- Category Filter Chips -->
+                    <div class="flex flex-wrap gap-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
+                        <button onclick="filterCategory('all')" class="cat-chip active-chip px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-medical-600 text-white transition-all">
+                            الكل
+                        </button>
+                        <button onclick="filterCategory('أدوية عامة')" class="cat-chip px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">
+                            أدوية عامة
+                        </button>
+                        <button onclick="filterCategory('مسكنات')" class="cat-chip px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">
+                            مسكنات وألم
+                        </button>
+                        <button onclick="filterCategory('فيتامينات')" class="cat-chip px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">
+                            فيتامينات ومكملات
+                        </button>
+                        <button onclick="filterCategory('العناية بالبشرة')" class="cat-chip px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">
+                            العناية بالبشرة
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Grid Container -->
+            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Dynamically Inserted Products -->
+            </div>
+
+            <div id="no-products-msg" class="hidden text-center py-16 bg-white rounded-2xl border border-dashed border-slate-300">
+                <i class="fa-solid fa-box-open text-5xl text-slate-300 mb-3"></i>
+                <h3 class="text-lg font-bold text-slate-600">لم نجد أية أدوية مطابقة لبحثك</h3>
+                <p class="text-slate-400 text-sm mt-1">تأكد من كتابة اسم الدواء أو استعرض جميع الفئات</p>
+            </div>
+        </section>
+
+
+        <!-- ================= PAGE 3: DRUG INFORMATION DIRECTORY ================= -->
+        <section id="page-info" class="page-content hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <h2 class="text-3xl font-extrabold text-slate-800">الدليل الطبي الموثوق للأدوية</h2>
+                <p class="text-slate-500">دليلك الإرشادي السريع للتعرف على دواعي الاستعمال والتفاعلات والجرعات الشائعة.</p>
+            </div>
+
+            <div id="drug-info-list" class="space-y-4">
+                <!-- Dynamically generated Drug Guides -->
+            </div>
+        </section>
+
+
+        <!-- ================= PAGE 4: CONTACT & LOCATION PAGE ================= -->
+        <section id="page-contact" class="page-content hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Info Cards -->
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-3xl font-extrabold text-slate-800">يسعدنا تواصلكم دائماً</h2>
+                        <p class="text-slate-500 mt-2">نحن هنا للإجابة على جميع استفساراتكم الدوائية والطبية طوال أيام الأسبوع.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-100 flex items-center space-x-4 space-x-reverse">
+                            <div class="w-12 h-12 bg-medical-50 text-medical-600 rounded-xl flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-phone"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-semibold text-slate-400">الهاتف الموحد / الخط الساخن</h4>
+                                <p class="text-lg font-bold text-slate-800">920001234 / +218 91 000 0000</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-100 flex items-center space-x-4 space-x-reverse">
+                            <div class="w-12 h-12 bg-tealmed-500/10 text-tealmed-600 rounded-xl flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-semibold text-slate-400">ساعات العمل الرسمية</h4>
+                                <p class="text-lg font-bold text-slate-800">يومياً من 8:00 صباحاً - 12:00 منتصف الليل</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-100 flex items-center space-x-4 space-x-reverse">
+                            <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-semibold text-slate-400">عنوان الصيدلية الرئيسية</h4>
+                                <p class="text-lg font-bold text-slate-800">شارع الشفاء الطبي، المجمع الصحي الرئيسي</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Map Container -->
+                    <div class="bg-slate-200 h-64 rounded-2xl overflow-hidden relative flex items-center justify-center border border-slate-300">
+                        <div class="text-center">
+                            <i class="fa-solid fa-map-location-dot text-5xl text-slate-400 mb-2"></i>
+                            <p class="font-bold text-slate-600">موقع صيدلية الشفاء التفاعلي</p>
+                            <span class="text-xs text-slate-400">شارع الشفاء الطبي، المركز الرئيسي</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6">
+                    <h3 class="text-xl font-bold text-slate-800">إرسال استفسار طبي أو طلب خاص</h3>
+                    <form onsubmit="handleContactSubmit(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">الاسم الكامل</label>
+                            <input type="text" required placeholder="أدخل اسمك الكريم" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-medical-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">رقم الهاتف / الواتساب</label>
+                            <input type="tel" required placeholder="09X XXXXXXX" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-medical-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">نوع الاستفسار</label>
+                            <select class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-medical-500 outline-none text-sm">
+                                <option>استفسار عن توفر دواء</option>
+                                <option>استشارة حول جرعة دوائية</option>
+                                <option>طلب منتجات خاصة غير مدرجة</option>
+                                <option>ملاحظات وشكاوى</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">نص الاستفسار</label>
+                            <textarea rows="4" required placeholder="اكتب تفاصيل استفسارك هنا..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-medical-500 outline-none text-sm"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-3.5 bg-medical-600 hover:bg-medical-700 text-white font-bold rounded-xl shadow-md transition-all">
+                            <i class="fa-solid fa-paper-plane ml-2"></i> إرسال الاستفسار
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= PAGE 5: ADMIN DASHBOARD ================= -->
+        <section id="page-admin" class="page-content hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-3xl font-extrabold text-slate-800">لوحة تحكم وإدارة الصيدلية</h2>
+                    <p class="text-slate-500 text-sm">إدارة مخزون الأدوية، إضافة المنتجات، وتتبع الفواتير والمبيعات.</p>
+                </div>
+                <button onclick="openAddMedicineModal()" class="px-6 py-3 bg-medical-600 text-white font-bold rounded-xl shadow-md hover:bg-medical-700 transition-all flex items-center">
+                    <i class="fa-solid fa-plus ml-2"></i> إضافة دواء جديد
+                </button>
+            </div>
+
+            <!-- Stats Overview Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400">إجمالي الأدوية المدرجة</p>
+                        <h3 id="stat-total-medicines" class="text-3xl font-extrabold text-slate-800 mt-1">0</h3>
+                    </div>
+                    <div class="p-4 bg-medical-50 text-medical-600 rounded-2xl text-2xl">
+                        <i class="fa-solid fa-pills"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400">أدوية نفدت من المخزون</p>
+                        <h3 id="stat-out-stock" class="text-3xl font-extrabold text-rose-600 mt-1">0</h3>
+                    </div>
+                    <div class="p-4 bg-rose-50 text-rose-600 rounded-2xl text-2xl">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400">إجمالي المبيعات المحققة</p>
+                        <h3 id="stat-total-sales" class="text-3xl font-extrabold text-tealmed-600 mt-1">0.00 د.ل</h3>
+                    </div>
+                    <div class="p-4 bg-tealmed-500/10 text-tealmed-600 rounded-2xl text-2xl">
+                        <i class="fa-solid fa-cash-register"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Management Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                    <h3 class="font-bold text-slate-800"><i class="fa-solid fa-boxes-stacked ml-2 text-medical-600"></i> جدول إدارة المخزون</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right text-sm">
+                        <thead class="bg-slate-100 text-slate-600 font-bold">
+                            <tr>
+                                <th class="p-4">الدواء</th>
+                                <th class="p-4">الشركة المصنعة</th>
+                                <th class="p-4">الفئة</th>
+                                <th class="p-4">السعر</th>
+                                <th class="p-4">حالة المخزون</th>
+                                <th class="p-4 text-center">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-inventory-table" class="divide-y divide-slate-100">
+                            <!-- Populated Dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-16 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-3 space-x-reverse">
+                        <div class="w-10 h-10 bg-medical-600 rounded-xl flex items-center justify-center text-white">
+                            <i class="fa-solid fa-staff-snake text-xl"></i>
+                        </div>
+                        <span class="text-xl font-bold text-white">صيدلية الشفاء</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        منصتكم الطبية الشاملة لتأمين الأدوية والرعاية الصحية بكفاءة واحترافية عالية.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-4 text-sm">روابط سريعة</h4>
+                    <ul class="space-y-2 text-xs text-slate-400">
+                        <li><a href="#" onclick="switchTab('home')" class="hover:text-white">الصفحة الرئيسية</a></li>
+                        <li><a href="#" onclick="switchTab('products')" class="hover:text-white">قائمة الأدوية</a></li>
+                        <li><a href="#" onclick="switchTab('info')" class="hover:text-white">الدليل الطبي للأدوية</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-4 text-sm">الفئات الطبية</h4>
+                    <ul class="space-y-2 text-xs text-slate-400">
+                        <li><a href="#" onclick="switchTab('products')" class="hover:text-white">الأدوية العامة والمسكنات</a></li>
+                        <li><a href="#" onclick="switchTab('products')" class="hover:text-white">الفيتامينات والمكملات</a></li>
+                        <li><a href="#" onclick="switchTab('products')" class="hover:text-white">العناية بالبشرة والجسم</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-4 text-sm">تواصل معنا</h4>
+                    <p class="text-xs text-slate-400 mb-2"><i class="fa-solid fa-phone ml-2"></i> 920001234</p>
+                    <p class="text-xs text-slate-400"><i class="fa-solid fa-envelope ml-2"></i> info@alshifa-pharmacy.com</p>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 mt-8 pt-6 text-center text-xs text-slate-500">
+                جميع الحقوق محفوظة © <span id="current-year">2026</span> صيدلية الشفاء الإلكترونية.
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- ================= MODAL 1: CART SLIDE-OVER / MODAL ================= -->
+    <div id="cart-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden transition-opacity flex justify-end">
+        <div class="w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between">
+            <!-- Header -->
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <div class="flex items-center space-x-2 space-x-reverse">
+                    <i class="fa-solid fa-cart-shopping text-medical-600 text-xl"></i>
+                    <h3 class="font-bold text-slate-800">سلة المشتريات</h3>
+                </div>
+                <button onclick="toggleCartModal()" class="text-slate-400 hover:text-slate-600 p-2">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Cart Items Container -->
+            <div id="cart-items-list" class="p-5 flex-grow overflow-y-auto space-y-4 divide-y divide-slate-100">
+                <!-- Cart items dynamically listed -->
+            </div>
+
+            <!-- Footer Summary -->
+            <div class="p-5 border-t border-slate-100 bg-slate-50 space-y-4">
+                <div class="flex justify-between items-center text-slate-600 text-sm">
+                    <span>المجموع الفرعي:</span>
+                    <span id="cart-subtotal" class="font-bold text-slate-800">0.00 د.ل</span>
+                </div>
+                <div class="flex justify-between items-center text-slate-600 text-sm">
+                    <span>ضريبة وقيمة مضافة (0%):</span>
+                    <span class="font-bold text-slate-800">0.00 د.ل</span>
+                </div>
+                <div class="flex justify-between items-center text-lg font-extrabold text-slate-800 border-t pt-2">
+                    <span>الإجمالي الكلي:</span>
+                    <span id="cart-total" class="text-medical-600">0.00 د.ل</span>
+                </div>
+
+                <button onclick="openCheckoutModal()" id="checkout-btn" class="w-full py-3.5 bg-medical-600 hover:bg-medical-700 text-white font-bold rounded-xl shadow-md transition-all flex items-center justify-center">
+                    <i class="fa-solid fa-receipt ml-2"></i> إتمام الطلب والفاتورة
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================= MODAL 2: CHECKOUT & INVOICE PRINT ================= -->
+    <div id="checkout-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 space-y-6">
+            <div id="printable-invoice" class="space-y-6">
+                <!-- Invoice Header -->
+                <div class="text-center border-b border-slate-200 pb-4">
+                    <div class="flex items-center justify-center space-x-2 space-x-reverse mb-1">
+                        <i class="fa-solid fa-staff-snake text-2xl text-medical-600"></i>
+                        <h2 class="text-2xl font-extrabold text-slate-800">صيدلية الشفاء</h2>
+                    </div>
+                    <p class="text-xs text-slate-500">فاتورة شراء دوائية رسمية</p>
+                    <p class="text-xs text-slate-400 mt-1">التاريخ: <span id="invoice-date"></span></p>
+                </div>
+
+                <!-- Customer Details Form / View -->
+                <div id="checkout-form-section" class="space-y-4 no-print">
+                    <h4 class="font-bold text-sm text-slate-700">بيانات المستلم:</h4>
+                    <input type="text" id="cust-name" placeholder="اسم العميل الكامل" class="w-full p-3 bg-slate-50 border rounded-xl text-sm outline-none">
+                    <input type="tel" id="cust-phone" placeholder="رقم الهاتف للتواصل" class="w-full p-3 bg-slate-50 border rounded-xl text-sm outline-none">
+                    <textarea id="cust-address" placeholder="العنوان التفصيلي للتوصيل" class="w-full p-3 bg-slate-50 border rounded-xl text-sm outline-none" rows="2"></textarea>
+                </div>
+
+                <!-- Invoice Items Summary -->
+                <div>
+                    <h4 class="font-bold text-sm text-slate-700 mb-2">تفاصيل المنتجات:</h4>
+                    <table class="w-full text-right text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 font-bold">
+                                <th class="p-2 border">الصنف</th>
+                                <th class="p-2 border text-center">الكمية</th>
+                                <th class="p-2 border">السعر</th>
+                                <th class="p-2 border">الإجمالي</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoice-items-table">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="border-t pt-3 flex justify-between items-center text-base font-extrabold text-slate-800">
+                    <span>المبلغ الإجمالي المستحق:</span>
+                    <span id="invoice-final-total" class="text-medical-600">0.00 د.ل</span>
+                </div>
+            </div>
+
+            <!-- Checkout Modal Actions -->
+            <div class="flex gap-3 no-print">
+                <button onclick="confirmAndPrintInvoice()" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition-all">
+                    <i class="fa-solid fa-print ml-1"></i> تأكيد وطباعة الفاتورة
+                </button>
+                <button onclick="closeCheckoutModal()" class="px-5 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl transition-all">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================= MODAL 3: ADD/EDIT MEDICINE (ADMIN) ================= -->
+    <div id="medicine-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl p-6 space-y-5">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 id="med-modal-title" class="font-bold text-lg text-slate-800">إضافة دواء جديد</h3>
+                <button onclick="closeMedicineModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+
+            <form onsubmit="saveMedicineForm(event)" class="space-y-4">
+                <input type="hidden" id="med-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">اسم الدواء / المنتج</label>
+                    <input type="text" id="med-name" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-medical-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">الشركة المصنعة</label>
+                    <input type="text" id="med-company" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-medical-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">السعر (د.ل)</label>
+                        <input type="number" step="0.01" id="med-price" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-medical-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">الفئة</label>
+                        <select id="med-category" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-medical-500">
+                            <option value="أدوية عامة">أدوية عامة</option>
+                            <option value="مسكنات">مسكنات</option>
+                            <option value="فيتامينات">فيتامينات</option>
+                            <option value="العناية بالبشرة">العناية بالبشرة</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">حالة المخزون</label>
+                    <select id="med-stock" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-medical-500">
+                        <option value="true">متوفر في المخزون</option>
+                        <option value="false">غير متوفر (نفد)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">وصف موجز ودواعي الاستعمال</label>
+                    <textarea id="med-desc" rows="2" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-medical-500"></textarea>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="submit" class="flex-1 py-3 bg-medical-600 text-white font-bold rounded-xl shadow-md hover:bg-medical-700 transition-all">حفظ البيانات</button>
+                    <button type="button" onclick="closeMedicineModal()" class="px-4 py-3 bg-slate-100 text-slate-600 font-bold rounded-xl">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ================= MODAL 4: DRUG DETAIL VIEW ================= -->
+    <div id="drug-detail-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl p-6 space-y-4">
+            <div class="flex justify-between items-start">
+                <div id="detail-icon" class="w-12 h-12 bg-medical-50 text-medical-600 rounded-2xl flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-pills"></i>
+                </div>
+                <button onclick="closeDrugDetailModal()" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div>
+                <span id="detail-category" class="text-xs font-bold text-tealmed-600 bg-tealmed-500/10 px-2.5 py-1 rounded-md">فئة</span>
+                <h3 id="detail-title" class="text-xl font-bold text-slate-800 mt-2">اسم الدواء</h3>
+                <p id="detail-company" class="text-xs text-slate-400">الشركة المصنعة</p>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl space-y-2 text-sm text-slate-600">
+                <p><strong>دواعي الاستعمال والوصف:</strong></p>
+                <p id="detail-desc" class="text-xs leading-relaxed text-slate-500"></p>
+            </div>
+            <div class="flex justify-between items-center pt-2">
+                <div>
+                    <span class="text-xs text-slate-400 block">السعر للعبوة</span>
+                    <span id="detail-price" class="text-xl font-extrabold text-medical-600">0.00 د.ل</span>
+                </div>
+                <button id="detail-add-btn" class="px-6 py-2.5 bg-medical-600 text-white font-bold rounded-xl hover:bg-medical-700 transition-all">
+                    أضف للسلة
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // Default Mock Data for Pharmacy
+        const initialMedicines = [
+            { id: '1', name: 'بنادول إكسترا (Panadol Extra)', company: 'GlaxoSmithKline (GSK)', price: 12.50, category: 'مسكنات', inStock: true, description: 'مسكن فعال لآلام الرأس والصداع النصفي وآلام العضلات ويحتوي على الكافيين لتعزيز الفاعلية.' },
+            { id: '2', name: 'أومبرازول 20 ملغم (Omeprazole)', company: 'AstraZeneca', price: 28.00, category: 'أدوية عامة', inStock: true, description: 'كبسولات لعلاج حموضة المعدة والارتجاع المريئي وقرحة المعدة.' },
+            { id: '3', name: 'فيتامين د3 5000 وحدة (Vitamin D3)', company: 'Webber Naturals', price: 45.00, category: 'فيتامينات', inStock: true, description: 'مكمل غذائي لتعزيز صحة العظام والمناعة العامة وتقوية امتصاص الكالسيوم.' },
+            { id: '4', name: 'سيروم هيالورونيك أسيد (Hyaluronic Acid)', company: 'The Ordinary', price: 65.00, category: 'العناية بالبشرة', inStock: false, description: 'ترطيب عميق للبشرة وتحسين مرونة الجلد والحد من التجاعيد الخفيفة.' },
+            { id: '5', name: 'فيتامين سي 1000 ملغم فوار', company: 'Bayers', price: 18.50, category: 'فيتامينات', inStock: true, description: 'أقراص فوارة لدعم المناعة وتقليل أعراض الانفلونزا والبرد.' },
+            { id: '6', name: 'بروفين 400 ملغم (Brufen)', company: 'Abbott', price: 15.00, category: 'مسكنات', inStock: true, description: 'مضاد لالتهابات العظام والأسنان ومسكن للآلام المختلفة وخافض للحرارة.' }
+        ];
+
+        // State Variables
+        let medicines = JSON.parse(localStorage.getItem('alshifa_medicines')) || initialMedicines;
+        let cart = JSON.parse(localStorage.getItem('alshifa_cart')) || [];
+        let totalSales = parseFloat(localStorage.getItem('alshifa_sales')) || 1240.50;
+        let activeCategory = 'all';
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            saveToLocalStorage();
+            renderAll();
+            document.getElementById('invoice-date').innerText = new Date().toLocaleDateString('ar-LY');
+        });
+
+        function saveToLocalStorage() {
+            localStorage.setItem('alshifa_medicines', JSON.stringify(medicines));
+            localStorage.setItem('alshifa_cart', JSON.stringify(cart));
+            localStorage.setItem('alshifa_sales', totalSales.toString());
+        }
+
+        // Navigation Switcher
+        function switchTab(tabId) {
+            document.querySelectorAll('.page-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`page-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-medical-600', 'bg-medical-50');
+                btn.classList.add('hover:bg-slate-100');
+            });
+
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            if(activeNav) {
+                activeNav.classList.add('text-medical-600', 'bg-medical-50');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function renderAll() {
+            renderFeaturedProducts();
+            renderProductsGrid();
+            renderCart();
+            renderAdminTable();
+            renderDrugInfoDirectory();
+            updateStats();
+        }
+
+        function renderFeaturedProducts() {
+            const container = document.getElementById('home-featured-products');
+            container.innerHTML = '';
+            medicines.slice(0, 4).forEach(med => {
+                container.appendChild(createProductCard(med));
+            });
+        }
+
+        function renderProductsGrid() {
+            const container = document.getElementById('products-grid');
+            const searchVal = document.getElementById('search-input').value.toLowerCase();
+            const noMsg = document.getElementById('no-products-msg');
+            container.innerHTML = '';
+
+            const filtered = medicines.filter(med => {
+                const matchesSearch = med.name.toLowerCase().includes(searchVal) || med.company.toLowerCase().includes(searchVal);
+                const matchesCat = activeCategory === 'all' || med.category === activeCategory;
+                return matchesSearch && matchesCat;
+            });
+
+            if(filtered.length === 0) {
+                noMsg.classList.remove('hidden');
+            } else {
+                noMsg.classList.add('hidden');
+                filtered.forEach(med => {
+                    container.appendChild(createProductCard(med));
+                });
+            }
+        }
+
+        function createProductCard(med) {
+            const card = document.createElement('div');
+            card.className = "bg-white rounded-2xl border border-slate-100 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 relative group";
+
+            const stockBadge = med.inStock 
+                ? `<span class="bg-emerald-50 text-emerald-600 text-xs font-bold px-2.5 py-1 rounded-full"><i class="fa-solid fa-circle text-[8px] ml-1"></i> متوفر</span>`
+                : `<span class="bg-rose-50 text-rose-600 text-xs font-bold px-2.5 py-1 rounded-full"><i class="fa-solid fa-circle text-[8px] ml-1"></i> غير متوفر</span>`;
+
+            card.innerHTML = `
+                <div>
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-xs font-semibold text-slate-400">${med.category}</span>
+                        ${stockBadge}
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-base line-clamp-1 group-hover:text-medical-600 transition-colors">${med.name}</h3>
+                    <p class="text-xs text-slate-400 mt-1"><i class="fa-solid fa-building-flag ml-1"></i> ${med.company}</p>
+                </div>
+
+                <div class="pt-2 border-t border-slate-50 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs text-slate-400 block">السعر</span>
+                        <span class="text-lg font-extrabold text-medical-600">${parseFloat(med.price).toFixed(2)} <span class="text-xs">د.ل</span></span>
+                    </div>
+                    <div class="flex space-x-1 space-x-reverse">
+                        <button onclick="openDrugDetail('${med.id}')" title="تفاصيل الدواء" class="p-2.5 bg-slate-100 text-slate-600 rounded-xl hover:bg-slate-200 text-sm">
+                            <i class="fa-solid fa-info"></i>
+                        </button>
+                        <button onclick="addToCart('${med.id}')" ${!med.inStock ? 'disabled' : ''} class="px-3 py-2.5 bg-medical-600 text-white rounded-xl hover:bg-medical-700 disabled:bg-slate-200 disabled:cursor-not-allowed text-xs font-bold transition-all flex items-center">
+                            <i class="fa-solid fa-cart-plus ml-1"></i> إضافة
+                        </button>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+
+        function filterCategory(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.cat-chip').forEach(btn => {
+                btn.classList.remove('bg-medical-600', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-600');
+            });
+            event.target.classList.remove('bg-slate-100', 'text-slate-600');
+            event.target.classList.add('bg-medical-600', 'text-white');
+            renderProductsGrid();
+        }
+
+        function filterProducts() {
+            renderProductsGrid();
+        }
+
+        function addToCart(medId) {
+            const med = medicines.find(m => m.id === medId);
+            if(!med || !med.inStock) return;
+
+            const existing = cart.find(item => item.id === medId);
+            if(existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...med, qty: 1 });
+            }
+            saveToLocalStorage();
+            renderCart();
+            
+            // Visual notification
+            const badge = document.getElementById('cart-badge');
+            badge.classList.add('animate-bounce');
+            setTimeout(() => badge.classList.remove('animate-bounce'), 1000);
+        }
+
+        function renderCart() {
+            const list = document.getElementById('cart-items-list');
+            const badge = document.getElementById('cart-badge');
+            list.innerHTML = '';
+
+            let subtotal = 0;
+            let totalCount = 0;
+
+            if(cart.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-12 text-slate-400">
+                        <i class="fa-solid fa-cart-arrow-down text-4xl mb-2"></i>
+                        <p class="text-sm">سلة المشتريات فارغة حالياً</p>
+                    </div>
+                `;
+            } else {
+                cart.forEach(item => {
+                    const itemTotal = item.price * item.qty;
+                    subtotal += itemTotal;
+                    totalCount += item.qty;
+
+                    const row = document.createElement('div');
+                    row.className = "flex justify-between items-center pt-3";
+                    row.innerHTML = `
+                        <div class="space-y-1">
+                            <h4 class="font-bold text-slate-800 text-sm">${item.name}</h4>
+                            <p class="text-xs text-medical-600 font-bold">${parseFloat(item.price).toFixed(2)} د.ل</p>
+                        </div>
+                        <div class="flex items-center space-x-3 space-x-reverse">
+                            <div class="flex items-center border border-slate-200 rounded-lg bg-slate-50">
+                                <button onclick="updateQty('${item.id}', -1)" class="px-2.5 py-1 text-slate-600 hover:bg-slate-200 rounded-r-lg">-</button>
+                                <span class="px-3 text-xs font-bold text-slate-800">${item.qty}</span>
+                                <button onclick="updateQty('${item.id}', 1)" class="px-2.5 py-1 text-slate-600 hover:bg-slate-200 rounded-l-lg">+</button>
+                            </div>
+                            <button onclick="removeFromCart('${item.id}')" class="text-rose-500 hover:text-rose-700 p-1">
+                                <i class="fa-solid fa-trash-can text-sm"></i>
+                            </button>
+                        </div>
+                    `;
+                    list.appendChild(row);
+                });
+            }
+
+            badge.innerText = totalCount;
+            document.getElementById('cart-subtotal').innerText = subtotal.toFixed(2) + ' د.ل';
+            document.getElementById('cart-total').innerText = subtotal.toFixed(2) + ' د.ل';
+        }
+
+        function updateQty(medId, delta) {
+            const item = cart.find(i => i.id === medId);
+            if(item) {
+                item.qty += delta;
+                if(item.qty <= 0) {
+                    cart = cart.filter(i => i.id !== medId);
+                }
+            }
+            saveToLocalStorage();
+            renderCart();
+        }
+
+        function removeFromCart(medId) {
+            cart = cart.filter(i => i.id !== medId);
+            saveToLocalStorage();
+            renderCart();
+        }
+
+        function toggleCartModal() {
+            document.getElementById('cart-modal').classList.toggle('hidden');
+        }
+
+        function openCheckoutModal() {
+            if(cart.length === 0) {
+                alert('السلة فارغة! يرجى إضافة بعض الأدوية أولاً.');
+                return;
+            }
+            toggleCartModal();
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.remove('hidden');
+
+            const invoiceBody = document.getElementById('invoice-items-table');
+            invoiceBody.innerHTML = '';
+            let total = 0;
+
+            cart.forEach(item => {
+                const itemTot = item.price * item.qty;
+                total += itemTot;
+                const tr = document.createElement('tr');
+                tr.className = "border-b text-slate-700";
+                tr.innerHTML = `
+                    <td class="p-2">${item.name}</td>
+                    <td class="p-2 text-center font-bold">${item.qty}</td>
+                    <td class="p-2">${parseFloat(item.price).toFixed(2)} د.ل</td>
+                    <td class="p-2 font-bold">${itemTot.toFixed(2)} د.l</td>
+                `;
+                invoiceBody.appendChild(tr);
+            });
+
+            document.getElementById('invoice-final-total').innerText = total.toFixed(2) + ' د.ل';
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkout-modal').classList.add('hidden');
+        }
+
+        function confirmAndPrintInvoice() {
+            const name = document.getElementById('cust-name').value;
+            if(!name) {
+                alert('يرجى كتابة اسم العميل لإصدار الفاتورة.');
+                return;
+            }
+
+            let cartTotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            totalSales += cartTotal;
+
+            saveToLocalStorage();
+            updateStats();
+
+            window.print();
+
+            // Clear Cart after Checkout
+            cart = [];
+            saveToLocalStorage();
+            renderCart();
+            closeCheckoutModal();
+        }
+
+        function openDrugDetail(medId) {
+            const med = medicines.find(m => m.id === medId);
+            if(!med) return;
+
+            document.getElementById('detail-title').innerText = med.name;
+            document.getElementById('detail-company').innerText = 'الشركة المصنعة: ' + med.company;
+            document.getElementById('detail-category').innerText = med.category;
+            document.getElementById('detail-desc').innerText = med.description || 'لا يوجد وصف إضافي متوفر لحالة الدواء.';
+            document.getElementById('detail-price').innerText = parseFloat(med.price).toFixed(2) + ' د.ل';
+
+            const addBtn = document.getElementById('detail-add-btn');
+            addBtn.onclick = () => {
+                addToCart(med.id);
+                closeDrugDetailModal();
+            };
+            if(!med.inStock) {
+                addBtn.disabled = true;
+                addBtn.classList.add('bg-slate-300');
+            } else {
+                addBtn.disabled = false;
+                addBtn.classList.remove('bg-slate-300');
+            }
+
+            document.getElementById('drug-detail-modal').classList.remove('hidden');
+        }
+
+        function closeDrugDetailModal() {
+            document.getElementById('drug-detail-modal').classList.add('hidden');
+        }
+
+        function renderDrugInfoDirectory() {
+            const container = document.getElementById('drug-info-list');
+            container.innerHTML = '';
+
+            medicines.forEach(med => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-3";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-xs font-bold text-medical-600 bg-medical-50 px-2.5 py-1 rounded-md">${med.category}</span>
+                            <h3 class="text-lg font-bold text-slate-800 mt-2">${med.name}</h3>
+                            <p class="text-xs text-slate-400">الشركة: ${med.company}</p>
+                        </div>
+                        <i class="fa-solid fa-notes-medical text-2xl text-tealmed-500"></i>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl text-xs text-slate-600 space-y-1">
+                        <p class="font-bold text-slate-700">دواعي الاستعمال وإرشادات الصيدلي:</p>
+                        <p class="leading-relaxed text-slate-500">${med.description || 'يُفضل مراجعة الصيدلي المباشر للحصول على التفاصيل الدقيقة.'}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Admin Table Functions
+        function renderAdminTable() {
+            const tbody = document.getElementById('admin-inventory-table');
+            tbody.innerHTML = '';
+
+            medicines.forEach(med => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-4 font-bold text-slate-800">${med.name}</td>
+                    <td class="p-4 text-slate-500 text-xs">${med.company}</td>
+                    <td class="p-4 text-xs"><span class="bg-slate-100 px-2.5 py-1 rounded-lg text-slate-600">${med.category}</span></td>
+                    <td class="p-4 font-bold text-medical-600">${parseFloat(med.price).toFixed(2)} د.ل</td>
+                    <td class="p-4">
+                        <button onclick="toggleStockStatus('${med.id}')" class="px-3 py-1 rounded-full text-xs font-bold ${med.inStock ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                            ${med.inStock ? 'متوفر' : 'غير متوفر'}
+                        </button>
+                    </td>
+                    <td class="p-4 text-center space-x-2 space-x-reverse">
+                        <button onclick="editMedicine('${med.id}')" class="p-2 text-medical-600 hover:bg-medical-50 rounded-lg"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button onclick="deleteMedicine('${med.id}')" class="p-2 text-rose-500 hover:bg-rose-50 rounded-lg"><i class="fa-solid fa-trash-can"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function toggleStockStatus(medId) {
+            const med = medicines.find(m => m.id === medId);
+            if(med) {
+                med.inStock = !med.inStock;
+                saveToLocalStorage();
+                renderAll();
+            }
+        }
+
+        function deleteMedicine(medId) {
+            if(confirm('هل أنت تأكد من رغبتك في حذف هذا الدواء من المخزون؟')) {
+                medicines = medicines.filter(m => m.id !== medId);
+                saveToLocalStorage();
+                renderAll();
+            }
+        }
+
+        function openAddMedicineModal() {
+            document.getElementById('med-modal-title').innerText = "إضافة دواء جديد";
+            document.getElementById('med-id').value = '';
+            document.getElementById('med-name').value = '';
+            document.getElementById('med-company').value = '';
+            document.getElementById('med-price').value = '';
+            document.getElementById('med-desc').value = '';
+            document.getElementById('medicine-modal').classList.remove('hidden');
+        }
+
+        function editMedicine(medId) {
+            const med = medicines.find(m => m.id === medId);
+            if(!med) return;
+
+            document.getElementById('med-modal-title').innerText = "تعديل بيانات الدواء";
+            document.getElementById('med-id').value = med.id;
+            document.getElementById('med-name').value = med.name;
+            document.getElementById('med-company').value = med.company;
+            document.getElementById('med-price').value = med.price;
+            document.getElementById('med-category').value = med.category;
+            document.getElementById('med-stock').value = med.inStock.toString();
+            document.getElementById('med-desc').value = med.description || '';
+
+            document.getElementById('medicine-modal').classList.remove('hidden');
+        }
+
+        function closeMedicineModal() {
+            document.getElementById('medicine-modal').classList.add('hidden');
+        }
+
+        function saveMedicineForm(e) {
+            e.preventDefault();
+            const id = document.getElementById('med-id').value;
+            const name = document.getElementById('med-name').value;
+            const company = document.getElementById('med-company').value;
+            const price = parseFloat(document.getElementById('med-price').value);
+            const category = document.getElementById('med-category').value;
+            const inStock = document.getElementById('med-stock').value === 'true';
+            const description = document.getElementById('med-desc').value;
+
+            if(id) {
+                // Edit existing
+                const med = medicines.find(m => m.id === id);
+                if(med) {
+                    med.name = name;
+                    med.company = company;
+                    med.price = price;
+                    med.category = category;
+                    med.inStock = inStock;
+                    med.description = description;
+                }
+            } else {
+                // Add new
+                const newMed = {
+                    id: Date.now().toString(),
+                    name, company, price, category, inStock, description
+                };
+                medicines.push(newMed);
+            }
+
+            saveToLocalStorage();
+            renderAll();
+            closeMedicineModal();
+        }
+
+        function updateStats() {
+            document.getElementById('stat-total-medicines').innerText = medicines.length;
+            document.getElementById('stat-out-stock').innerText = medicines.filter(m => !m.inStock).length;
+            document.getElementById('stat-total-sales').innerText = totalSales.toFixed(2) + ' د.ل';
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            alert('شكراً لتواصلك معنا! تم إرسال استفسارك بنجاح وسيتواصل معك الصيدلي المناظر قريباً.');
+            e.target.reset();
+        }
+    </script>
+</body>
+</html>
